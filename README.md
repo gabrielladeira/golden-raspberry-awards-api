@@ -1,98 +1,103 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Golden Raspberry Awards API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API RESTful para consulta de dados estatísticos dos Piores Filmes do Golden Raspberry Awards.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Ao iniciar, a aplicação lê o arquivo `resources/movielist.csv` e popula um banco de dados em memória.
 
-## Description
+## Arquitetura
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+O código é organizado por módulo em camadas (`domain`, `application`, `infrastructure`, `presentation`), isolando a regra de negócio de frameworks e detalhes de persistência.
 
-## Project setup
+## Stack
+
+- NestJS
+- TypeORM
+- csv-parse
+- Jest + Supertest para os testes de integração
+- @nestjs/terminus para o endpoint de health check
+
+## Pré-requisitos
+
+- Node.js 20 LTS ou superior
+- Yarn
+
+## Instalação
 
 ```bash
-$ yarn install
+yarn install
 ```
 
-## Compile and run the project
+## Como rodar
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+yarn start:dev
 ```
 
-## Run tests
+A aplicação sobe em `http://localhost:3000`. O CSV em `resources/movielist.csv` é lido e
+carregado no banco em memória automaticamente no boot (`OnApplicationBootstrap`).
+
+Para usar um CSV diferente, defina a variável de ambiente `MOVIELIST_CSV_PATH` com o caminho absoluto do arquivo antes de subir a aplicação.
+
+Documentação: `http://localhost:3000/docs`.
+
+## Como rodar os testes de integração
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+yarn test:e2e
 ```
 
-## Deployment
+Os testes sobem a aplicação completa, com o csv de test carregado, e validam, via Supertest, que os dados retornados pela API batem com os dados fornecidos no `Movielist.csv`
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Endpoints
 
-```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
+| Método | Rota                                          | Descrição                                                       |
+| ------ | --------------------------------------------- | ---------------------------------------------------------------- |
+| GET    | `/movies/producers-win-intervals`  | Produtores com menor e maior intervalo entre prêmios consecutivos  |
+| GET    | `/health`                                     | Health check da aplicação            |
+
+### Exemplo de resposta — `/movies/producers-win-intervals`
+
+```json
+{
+  "min": [
+    {
+      "producer": "Joel Silver",
+      "interval": 1,
+      "previousWin": 1990,
+      "followingWin": 1991
+    }
+  ],
+  "max": [
+    {
+      "producer": "Matthew Vaughn",
+      "interval": 13,
+      "previousWin": 2002,
+      "followingWin": 2015
+    }
+  ]
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
 
-## Resources
+## Decisões de arquitetura
 
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **Hexagonal por módulo**: `movies` é dividido em `domain` (modelo de dados puro, porta
+  `MovieRepository`, regras de negócio),
+  `application` (use cases finos, só orquestram porta + domínio), `infrastructure` (implementação
+  concreta com TypeORM) e `presentation` (controller + DTOs HTTP). `movies.module.ts` é o único
+  lugar onde a porta é ligada à implementação concreta.
+- **`movie-import` depende só da porta**, não de TypeORM/`MovieOrmEntity`. Ele lê o CSV, monta
+  objetos de domínio e chama `MovieRepository.insertMany(...)`. Trocar a fonte de dados no futuro (API, outro banco) não exige tocar em domínio ou
+  aplicação, só escrever um novo adapter.
+- **`producer-parser` fica em `movies/domain`**, não em `movie-import`: normalizar o texto de
+  produtores é regra de negócio (como o dado é interpretado), não detalhe de como ele chegou.
+- **Nível 2 de maturidade de Richardson**: recursos como substantivos, verbos HTTP corretos e códigos de status apropriados, sem HATEOAS.
+- **Banco em memória via `better-sqlite3`**, recriado do zero a cada execução
+  nenhum SGBD instalado separadamente.
+- **`synchronize: true` em vez de migrações**: adequado aqui pela conveniência de ser um teste. Em uma versão de produção, o correto seria usar um banco persistente com `synchronize: false` e migrações versionadas do TypeORM: um
+  `DataSource` dedicado para a CLI, scripts `migration:generate`/`migration:run` no
+  `package.json`, e cada alteração de entidade gerando um arquivo de migração revisável e
+  versionado no git, aplicado via CI/CD.
+- **Health check via `@nestjs/terminus`** (`GET /health`), verificando a conectividade com o banco.
+- **Logging estruturado via `Logger` padrão do Nest**, correlacionando requisições através do `correlation-id` propagado pelo middleware (`x-correlation-id`), facilitando rastrear uma requisição específica nos logs.
