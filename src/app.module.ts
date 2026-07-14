@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { CorrelationIdMiddleware } from './common/middlewares/correlation-id.middleware';
 import { MoviesModule } from './movies/movies.module';
 import { MoviesImportModule } from './movies-import/movies-import.module';
 import { DatabaseModule } from './shared/database/database.module';
@@ -11,4 +12,8 @@ import { DatabaseModule } from './shared/database/database.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(CorrelationIdMiddleware).forRoutes('*');
+  }
+}
