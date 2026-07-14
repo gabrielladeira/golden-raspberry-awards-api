@@ -13,7 +13,7 @@ export interface MinMaxProducerAwardsInterval {
   max: ProducerAwardsInterval[];
 }
 
-export function calculateMinMaxProducersAwardsIntervals(
+export function calculateMinMaxProducerAwardsIntervals(
   movies: Movie[],
 ): MinMaxProducerAwardsInterval {
   const producersWinnersToYears = mapProducerWinnersToYears(movies);

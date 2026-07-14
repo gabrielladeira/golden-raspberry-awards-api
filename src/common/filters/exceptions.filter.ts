@@ -21,7 +21,7 @@ export class ExceptionsFilter implements ExceptionFilter {
 
     const isHttpException = exception instanceof HttpException;
     const statusCode = isHttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    const message = isHttpException ? exception.getResponse() : 'Unknow internal error';
+    const message = isHttpException ? exception.getResponse() : 'Unknown internal error';
     const correlationId = request.headers[CORRELATION_ID_HEADER];
 
     if (!isHttpException) {

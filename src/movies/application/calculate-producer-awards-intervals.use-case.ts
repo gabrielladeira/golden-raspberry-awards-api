@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
 import {
-  calculateMinMaxProducersAwardsIntervals,
+  calculateMinMaxProducerAwardsIntervals,
   MinMaxProducerAwardsInterval,
-} from '../domain/min-max-procucer-awards-interval';
+} from '../domain/min-max-producer-awards-interval';
 import { MovieRepository } from '../domain/movie.repository';
 
 @Injectable()
@@ -12,6 +12,6 @@ export class CalculateProducerAwardsIntervalsUseCase {
 
   async execute(): Promise<MinMaxProducerAwardsInterval> {
     const winners = await this.movieRepository.findAll({ winner: true });
-    return calculateMinMaxProducersAwardsIntervals(winners);
+    return calculateMinMaxProducerAwardsIntervals(winners);
   }
 }

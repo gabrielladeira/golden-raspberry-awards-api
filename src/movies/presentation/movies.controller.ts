@@ -9,12 +9,12 @@ import { ProducersIntervalsResponseDto } from './dto/producers-intervals-respons
 @Controller('movies')
 export class MoviesController {
   constructor(
-    private readonly calculateAwardsIntervalsUseCase: CalculateProducerAwardsIntervalsUseCase,
+    private readonly calculateProducerAwardsIntervalsUseCase: CalculateProducerAwardsIntervalsUseCase,
   ) {}
 
   @Get('/producers-win-intervals')
   @ApiOkResponse({ type: ProducersIntervalsResponseDto })
   getMaxMinWinIntervalForProducers() {
-    return this.calculateAwardsIntervalsUseCase.execute();
+    return this.calculateProducerAwardsIntervalsUseCase.execute();
   }
 }
