@@ -24,7 +24,7 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
   async onApplicationBootstrap(): Promise<void> {
     const hasMovies = await this.movieRepository.any();
     if (hasMovies) {
-      this.logger.log('Repository already populated, skipping import.');
+      this.logger.log('Repository already populated, skipping import');
       return;
     }
 
