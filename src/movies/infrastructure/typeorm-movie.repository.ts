@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { Movie } from '../domain/movie';
-import { MovieRepository } from '../domain/movie.repository';
+import { MovieFilter, MovieRepository } from '../domain/movie.repository';
 
 import { MovieEntity } from './movie.entity';
 import { MovieMapper } from './movie.mapper';
@@ -15,8 +15,15 @@ export class TypeormMovieRepository implements MovieRepository {
     private readonly repository: Repository<MovieEntity>,
   ) {}
 
-  any(): Promise<boolean> {
+  async any(): Promise<boolean> {
     return this.repository.exists();
+  }
+
+  async findAll(filter?: MovieFilter): Promise<Movie[]> {
+    const where = filter?.winner === undefined ? {} : { winner: filter.winner };
+    const entities = await this.repository.find({ where, order: { year: 'ASC' } });
+
+    return entities.map((entity) => MovieMapper.toDomain(entity));
   }
 
   async insertMany(movies: Movie[]): Promise<void> {

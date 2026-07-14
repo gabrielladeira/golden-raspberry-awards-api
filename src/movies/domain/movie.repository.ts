@@ -6,5 +6,6 @@ export interface MovieFilter {
 
 export abstract class MovieRepository {
   abstract any(): Promise<boolean>;
+  abstract findAll(filter?: MovieFilter): Promise<Movie[]>;
   abstract insertMany(movies: Movie[]): Promise<void>;
 }
