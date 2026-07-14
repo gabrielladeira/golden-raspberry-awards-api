@@ -52,14 +52,18 @@ function mapProducerWinnersToYears(movies: Movie[]): Map<string, Set<number>> {
 function mapProducersIntervals(
   producersWinnersToYears: Map<string, Set<number>>,
 ): ProducerAwardsInterval[] {
-  return Array.from(producersWinnersToYears.entries()).flatMap(([producer, yearsSet]) => {
-    const years = [...yearsSet].sort((a, b) => a - b);
+  const intervals = Array.from(producersWinnersToYears.entries()).flatMap(
+    ([producer, yearsSet]) => {
+      const years = [...yearsSet].sort((a, b) => a - b);
 
-    return years.slice(1).map((followingWin, index) => ({
-      producer,
-      interval: followingWin - years[index],
-      previousWin: years[index],
-      followingWin,
-    }));
-  });
+      return years.slice(1).map((followingWin, index) => ({
+        producer,
+        interval: followingWin - years[index],
+        previousWin: years[index],
+        followingWin,
+      }));
+    },
+  );
+
+  return intervals;
 }
