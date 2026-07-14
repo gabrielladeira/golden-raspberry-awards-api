@@ -31,7 +31,7 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
     const csvPath = this.resolveCsvPath();
 
     if (!existsSync(csvPath)) {
-      this.logger.error('CSV file not found', { csvPath });
+      this.logger.error(`CSV file not found - csvPath: ${csvPath}`);
       return;
     }
 
@@ -39,7 +39,7 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
     const { movies, skipped } = this.transform(rows);
     await this.load(movies);
 
-    this.logger.log('Import done', { successfuly: movies.length, failed: skipped });
+    this.logger.log(`Csv completed imported: success: ${movies.length}, fail: ${skipped}`);
   }
 
   private resolveCsvPath(): string {
@@ -66,7 +66,7 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
       const title = row.title?.trim();
 
       if (!Number.isInteger(year) || !title) {
-        this.logger.warn('Skipping movie', { line: index + 2, data: JSON.stringify(row) });
+        this.logger.warn(`Skipping movie - line: ${index + 2}, data: ${JSON.stringify(row)}`);
         skipped += 1;
         continue;
       }
