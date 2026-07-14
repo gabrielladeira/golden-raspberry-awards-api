@@ -35,8 +35,16 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
       return;
     }
 
-    const rows = this.extract(csvPath);
+    let rows: RawMovieRow[];
+    try {
+      rows = this.extract(csvPath);
+    } catch (error) {
+      this.logger.error(`Failed to read/parse CSV file - csvPath: ${csvPath}`, error);
+      return;
+    }
+
     const { movies, skipped } = this.transform(rows);
+
     await this.load(movies);
 
     this.logger.log(`Csv completed imported: success: ${movies.length}, fail: ${skipped}`);
