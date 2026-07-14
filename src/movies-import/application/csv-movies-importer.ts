@@ -3,8 +3,9 @@ import { join } from 'path';
 
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { parse } from 'csv-parse/sync';
-import { Movie } from 'src/movies/domain/movie';
-import { MovieRepository } from 'src/movies/domain/movie.repository';
+
+import { Movie } from '../../movies/domain/movie';
+import { MovieRepository } from '../../movies/domain/movie.repository';
 
 interface RawMovieRow {
   year: string;
@@ -38,11 +39,12 @@ export class CsvMoviesImporter implements OnApplicationBootstrap {
     const { movies, skipped } = this.transform(rows);
     await this.load(movies);
 
-    this.logger.log('Import done', { successfuly: movies, failed: skipped });
+    this.logger.log('Import done', { successfuly: movies.length, failed: skipped });
   }
 
   private resolveCsvPath(): string {
-    return join(process.cwd(), 'resources', 'movielist.csv');
+    const configuredPath = process.env.MOVIELIST_CSV_PATH;
+    return configuredPath ?? join(process.cwd(), 'resources', 'movielist.csv');
   }
 
   private extract(csvPath: string): RawMovieRow[] {
