@@ -13,6 +13,9 @@ export interface MinMaxProducerAwardsInterval {
   max: ProducerAwardsInterval[];
 }
 
+/**
+ * @param movies: Consider an array of movies sorted by year
+ * */
 export function calculateMinMaxProducerAwardsIntervals(
   movies: Movie[],
 ): MinMaxProducerAwardsInterval {
@@ -24,27 +27,20 @@ export function calculateMinMaxProducerAwardsIntervals(
     return { min: [], max: [] };
   }
 
-  const minInterval = Math.min(...producersAwardsIntervals.map((p) => p.interval));
-  const maxInterval = Math.max(...producersAwardsIntervals.map((p) => p.interval));
-
-  return {
-    min: producersAwardsIntervals.filter((p) => p.interval === minInterval),
-    max: producersAwardsIntervals.filter((p) => p.interval === maxInterval),
-  };
+  return minAndMax(producersAwardsIntervals);
 }
 
 function mapProducerWinnersToYears(movies: Movie[]): Map<string, Set<number>> {
-  const producersWinnersToYears = movies
-    .filter((movie) => movie.winner)
-    .reduce((map, movie) => {
+  const producersWinnersToYears = new Map<string, Set<number>>();
+  movies.forEach((movie) => {
+    if (movie.winner) {
       parseProducers(movie.producers).forEach((producer) => {
-        const years = map.get(producer) ?? new Set<number>();
+        const years = producersWinnersToYears.get(producer) ?? new Set<number>();
         years.add(movie.year);
-        map.set(producer, years);
+        producersWinnersToYears.set(producer, years);
       });
-
-      return map;
-    }, new Map<string, Set<number>>());
+    }
+  });
 
   return producersWinnersToYears;
 }
@@ -54,7 +50,7 @@ function mapProducersIntervals(
 ): ProducerAwardsInterval[] {
   const intervals = Array.from(producersWinnersToYears.entries()).flatMap(
     ([producer, yearsSet]) => {
-      const years = [...yearsSet].sort((a, b) => a - b);
+      const years = [...yearsSet];
 
       return years.slice(1).map((followingWin, index) => ({
         producer,
@@ -66,4 +62,29 @@ function mapProducersIntervals(
   );
 
   return intervals;
+}
+
+function minAndMax(
+  producersAwardsIntervals: ProducerAwardsInterval[],
+): MinMaxProducerAwardsInterval {
+  return producersAwardsIntervals.reduce(
+    (minMax, producerInterval) => {
+      const { interval } = producerInterval;
+
+      if (minMax.min.length === 0 || interval < minMax.min[0].interval) {
+        minMax.min = [producerInterval];
+      } else if (interval === minMax.min[0].interval) {
+        minMax.min.push(producerInterval);
+      }
+
+      if (minMax.max.length === 0 || interval > minMax.max[0].interval) {
+        minMax.max = [producerInterval];
+      } else if (interval === minMax.max[0].interval) {
+        minMax.max.push(producerInterval);
+      }
+
+      return minMax;
+    },
+    { min: [], max: [] } as MinMaxProducerAwardsInterval,
+  );
 }
