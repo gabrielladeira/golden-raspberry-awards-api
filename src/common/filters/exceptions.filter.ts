@@ -22,10 +22,18 @@ export class ExceptionsFilter implements ExceptionFilter {
     const isHttpException = exception instanceof HttpException;
     const statusCode = isHttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const message = isHttpException ? exception.getResponse() : 'Unknown internal error';
-    const correlationId = request.headers[CORRELATION_ID_HEADER];
+    const rawCorrelationId = request.headers[CORRELATION_ID_HEADER];
+    const correlationId = Array.isArray(rawCorrelationId)
+      ? rawCorrelationId.join(',')
+      : (rawCorrelationId ?? 'unknown');
+    const errorInfo = exception instanceof Error ? exception.stack : 'unknown error';
 
     if (!isHttpException) {
-      this.logger.error(exception instanceof Error ? exception.stack : exception);
+      const messageInfo = typeof message === 'string' ? message : JSON.stringify(message);
+
+      this.logger.error(
+        `An exception occurs - correlationId=${correlationId}, message=${messageInfo}, errorInfo=${errorInfo}`,
+      );
     }
 
     response.status(statusCode).json({
